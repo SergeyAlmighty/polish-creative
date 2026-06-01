@@ -1,16 +1,16 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-
-import bgVertex from './shaders/background.vert?raw';
-import bgFragment from './shaders/background.frag?raw';
-
-const MODEL_URL = './models/Polished-man.glb';
+import {
+  loadMascot,
+  loadEnvironment,
+  applyChromeMaterials,
+  normalizeMascot,
+} from '../core/mascotLoader.js';
+import bgVertex from '../shaders/background.vert?raw';
+import bgFragment from '../shaders/background.frag?raw';
 
 const chromaticShader = {
   uniforms: {
@@ -41,13 +41,12 @@ const chromaticShader = {
   `,
 };
 
-export class Experience {
+export class Variant1Experience {
   constructor(canvas) {
     this.canvas = canvas;
     this.clock = new THREE.Clock();
-
     this.mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
-    this.scroll = { progress: 0, velocity: 0, lastY: 0 };
+    this.scroll = { progress: 0, velocity: 0 };
     this.burst = { active: false, time: 0 };
 
     this._initRenderer();
@@ -125,8 +124,7 @@ export class Experience {
     this.fillLight.position.set(0, 1, 2);
     this.scene.add(this.fillLight);
 
-    this.ambient = new THREE.AmbientLight(0x404060, 0.35);
-    this.scene.add(this.ambient);
+    this.scene.add(new THREE.AmbientLight(0x404060, 0.35));
   }
 
   _initFloor() {
@@ -164,16 +162,17 @@ export class Experience {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('aSpeed', new THREE.BufferAttribute(speeds, 1));
 
-    const mat = new THREE.PointsMaterial({
-      color: 0x9ee8ff,
-      size: 0.025,
-      transparent: true,
-      opacity: 0.55,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-
-    this.particles = new THREE.Points(geo, mat);
+    this.particles = new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        color: 0x9ee8ff,
+        size: 0.025,
+        transparent: true,
+        opacity: 0.55,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
     this.particleBase = positions.slice();
     this.scene.add(this.particles);
   }
@@ -181,7 +180,6 @@ export class Experience {
   _initPost() {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
       0.55,
@@ -189,119 +187,51 @@ export class Experience {
       0.85
     );
     this.composer.addPass(this.bloomPass);
-
     this.chromaticPass = new ShaderPass(chromaticShader);
     this.composer.addPass(this.chromaticPass);
   }
 
   async _loadModel() {
-    const envMap = await this._loadEnvironment();
+    const envMap = await loadEnvironment(this.renderer, this.scene);
+    const gltf = await loadMascot();
 
-    return new Promise((resolve, reject) => {
-      const dracoLoader = new DRACOLoader();
-      dracoLoader.setDecoderPath(`${import.meta.env.BASE_URL}draco/gltf/`);
+    this.mascot = gltf.scene;
+    applyChromeMaterials(this.mascot, envMap);
+    const { scale, baseY } = normalizeMascot(this.mascot);
+    this.modelScale = scale;
+    this.baseY = baseY;
+    this.scene.add(this.mascot);
 
-      const loader = new GLTFLoader();
-      loader.setDRACOLoader(dracoLoader);
+    if (gltf.animations?.length) {
+      this.mixer = new THREE.AnimationMixer(this.mascot);
+      this.mixer.clipAction(gltf.animations[0]).play();
+    }
 
-      loader.load(
-        MODEL_URL,
-        (gltf) => {
-          this.mascot = gltf.scene;
-          this.mascot.traverse((child) => {
-            if (!child.isMesh) return;
-            child.castShadow = true;
-            child.receiveShadow = true;
-
-            const mats = Array.isArray(child.material) ? child.material : [child.material];
-            const physicalMats = mats.map((m) => {
-              return new THREE.MeshPhysicalMaterial({
-                color: m.color?.clone() ?? new THREE.Color(0xcccccc),
-                map: m.map,
-                normalMap: m.normalMap,
-                metalness: 0.95,
-                roughness: 0.12,
-                envMap,
-                envMapIntensity: 1.8,
-                clearcoat: 1,
-                clearcoatRoughness: 0.03,
-                reflectivity: 1,
-              });
-            });
-            child.material =
-              physicalMats.length === 1 ? physicalMats[0] : physicalMats;
-          });
-
-          const box = new THREE.Box3().setFromObject(this.mascot);
-          const size = box.getSize(new THREE.Vector3());
-          const center = box.getCenter(new THREE.Vector3());
-          const maxDim = Math.max(size.x, size.y, size.z);
-          const scale = 2.2 / maxDim;
-
-          this.modelScale = scale;
-          this.mascot.scale.setScalar(scale);
-          this.mascot.position.sub(center.multiplyScalar(scale));
-          this.mascot.position.y += 0.15;
-
-          this.baseY = this.mascot.position.y;
-          this.scene.add(this.mascot);
-
-          if (gltf.animations?.length) {
-            this.mixer = new THREE.AnimationMixer(this.mascot);
-            const action = this.mixer.clipAction(gltf.animations[0]);
-            action.play();
-          }
-
-          if (envMap) {
-            this.floor.material.envMap = envMap;
-            this.floor.material.needsUpdate = true;
-          }
-
-          dracoLoader.dispose();
-          resolve();
-        },
-        undefined,
-        (err) => {
-          dracoLoader.dispose();
-          reject(err);
-        }
-      );
-    });
-  }
-
-  async _loadEnvironment() {
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    pmrem.compileEquirectangularShader();
-
-    try {
-      const hdr = await new RGBELoader().loadAsync(
-        'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr'
-      );
-      hdr.mapping = THREE.EquirectangularReflectionMapping;
-      const env = pmrem.fromEquirectangular(hdr).texture;
-      this.scene.environment = env;
-      hdr.dispose();
-      pmrem.dispose();
-      return env;
-    } catch {
-      const cube = new THREE.CubeTextureLoader().load([
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-      ]);
-      const env = pmrem.fromCubemap(cube).texture;
-      pmrem.dispose();
-      return env;
+    if (envMap) {
+      this.floor.material.envMap = envMap;
+      this.floor.material.needsUpdate = true;
     }
   }
 
   _bindEvents() {
-    window.addEventListener('resize', () => this._onResize());
-    window.addEventListener('pointermove', (e) => this._onPointerMove(e));
-    window.addEventListener('click', () => this._onClick());
+    this._onResize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+      this.composer.setSize(w, h);
+      this.bgUniforms.uResolution.value.set(w, h);
+    };
+    this._onPointerMove = (e) => {
+      this.mouse.targetX = (e.clientX / window.innerWidth) * 2 - 1;
+      this.mouse.targetY = -(e.clientY / window.innerHeight) * 2 + 1;
+    };
+    this._onClick = () => this.triggerBurst();
+
+    window.addEventListener('resize', this._onResize);
+    window.addEventListener('pointermove', this._onPointerMove);
+    window.addEventListener('click', this._onClick);
   }
 
   setScrollProgress(value) {
@@ -309,32 +239,13 @@ export class Experience {
     this.scroll.progress = value;
   }
 
-  _onResize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-    this.composer.setSize(w, h);
-    this.bgUniforms.uResolution.value.set(w, h);
-  }
-
-  _onPointerMove(e) {
-    this.mouse.targetX = (e.clientX / window.innerWidth) * 2 - 1;
-    this.mouse.targetY = -(e.clientY / window.innerHeight) * 2 + 1;
-  }
-
-  _onClick() {
+  triggerBurst() {
     this.burst.active = true;
     this.burst.time = 0;
-    if (this.particles.material) {
+    if (this.particles?.material) {
       this.particles.material.opacity = 1;
       this.particles.material.size = 0.04;
     }
-  }
-
-  triggerBurst() {
-    this._onClick();
   }
 
   update() {
@@ -363,10 +274,9 @@ export class Experience {
     this.fillLight.position.x = this.mouse.x * 2;
     this.fillLight.position.y = 1.5 + this.mouse.y;
 
-    const chroma = 0.001 + Math.abs(this.scroll.velocity) * 0.0004 + p * 0.004;
-    this.chromaticPass.uniforms.uAmount.value = chroma;
+    this.chromaticPass.uniforms.uAmount.value =
+      0.001 + Math.abs(this.scroll.velocity) * 0.0004 + p * 0.004;
     this.chromaticPass.uniforms.uAngle.value = elapsed * 0.2 + this.mouse.x;
-
     this.bloomPass.strength = 0.45 + p * 0.35 + (this.burst.active ? 0.4 : 0);
 
     if (this.mascot) {
@@ -377,8 +287,7 @@ export class Experience {
 
       const spin = p * Math.PI * 1.2;
       const idle = Math.sin(elapsed * 0.8) * 0.04;
-      const targetRotY = spin + this.mouse.x * 0.4;
-      this.mascot.rotation.y += (targetRotY - this.mascot.rotation.y) * 0.05;
+      this.mascot.rotation.y += (spin + this.mouse.x * 0.4 - this.mascot.rotation.y) * 0.05;
       this.mascot.rotation.z = idle + this.mouse.y * 0.05;
       this.mascot.rotation.x = Math.sin(elapsed * 0.5) * 0.02 - p * 0.15;
 
@@ -398,7 +307,6 @@ export class Experience {
     }
 
     this._updateParticles(elapsed, dt);
-
     if (this.mixer) this.mixer.update(dt);
 
     this.renderer.autoClear = false;
@@ -428,4 +336,11 @@ export class Experience {
     this.particles.rotation.y = elapsed * 0.05;
   }
 
+  dispose() {
+    window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('pointermove', this._onPointerMove);
+    window.removeEventListener('click', this._onClick);
+    this.composer?.dispose();
+    this.renderer?.dispose();
+  }
 }

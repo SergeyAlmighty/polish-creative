@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>REFLECT — Polished Man</title>
+    <title>POLISH — Reflect</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,7 +11,7 @@
       rel="stylesheet"
     />
   </head>
-  <body>
+  <body data-variant="variant1">
     <div id="loader">
       <div class="loader-ring"></div>
       <p class="loader-label">Polishing</p>
@@ -19,52 +19,161 @@
 
     <canvas id="webgl"></canvas>
 
-    <div id="ui" aria-hidden="true">
-      <header class="top-bar">
-        <span class="logo">POLISH</span>
-        <span class="hint">Scroll to reveal</span>
-      </header>
+    <nav class="variant-nav" aria-label="Creative demos">
+      <a class="variant-nav__link is-active" href="#" data-variant-link="variant1" data-variant="variant1">
+        <span class="variant-nav__num">01</span>
+        <span class="variant-nav__name">Reflect</span>
+      </a>
+      <a class="variant-nav__link" href="#variant2" data-variant-link="variant2" data-variant="variant2">
+        <span class="variant-nav__num">02</span>
+        <span class="variant-nav__name">Cheer</span>
+      </a>
+      <a class="variant-nav__link" href="#variant3" data-variant-link="variant3" data-variant="variant3">
+        <span class="variant-nav__num">03</span>
+        <span class="variant-nav__name">Toy</span>
+      </a>
+      <a class="variant-nav__link" href="#variant4" data-variant-link="variant4" data-variant="variant4">
+        <span class="variant-nav__num">04</span>
+        <span class="variant-nav__name">Chrome</span>
+      </a>
+      <a class="variant-nav__link" href="#variant5" data-variant-link="variant5" data-variant="variant5">
+        <span class="variant-nav__num">05</span>
+        <span class="variant-nav__name">Type</span>
+      </a>
+      <a class="variant-nav__link" href="#variant6" data-variant-link="variant6" data-variant="variant6">
+        <span class="variant-nav__num">06</span>
+        <span class="variant-nav__name">Orbit</span>
+      </a>
+      <a class="variant-nav__link" href="#variant7" data-variant-link="variant7" data-variant="variant7">
+        <span class="variant-nav__num">07</span>
+        <span class="variant-nav__name">Kaleido</span>
+      </a>
+    </nav>
 
-      <section class="scroll-panel" data-panel="0">
-        <h1 class="hero-title">
-          <span class="line">Meet the</span>
-          <span class="line accent">Polished Man</span>
-        </h1>
-        <p class="hero-sub">
-          Move your cursor — you hold the light.<br />
-          Click for a burst of shine.
-        </p>
-      </section>
+    <div id="ui">
+      <div data-ui-variant="variant1">
+        <header class="top-bar">
+          <span class="logo">POLISH</span>
+          <span class="hint">Scroll to reveal</span>
+        </header>
 
-      <section class="scroll-panel" data-panel="1">
-        <blockquote class="quote">
-          <span class="quote-mark">"</span>
-          We polish ideas until they reflect who you are.
-          <span class="quote-mark end">"</span>
-        </blockquote>
-      </section>
+        <section class="scroll-panel" data-panel="0">
+          <h1 class="hero-title">
+            <span class="line">Meet the</span>
+            <span class="line accent">Polished Man</span>
+          </h1>
+          <p class="hero-sub">
+            Move your cursor — you hold the light.<br />
+            Click for a burst of shine.
+          </p>
+        </section>
 
-      <section class="scroll-panel" data-panel="2">
-        <div class="stats">
-          <div class="stat">
-            <span class="stat-num">∞</span>
-            <span class="stat-label">Iterations</span>
+        <section class="scroll-panel" data-panel="1">
+          <blockquote class="quote">
+            <span class="quote-mark">"</span>
+            We polish ideas until they reflect who you are.
+            <span class="quote-mark end">"</span>
+          </blockquote>
+        </section>
+
+        <section class="scroll-panel" data-panel="2">
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-num">∞</span>
+              <span class="stat-label">Iterations</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">3D</span>
+              <span class="stat-label">Craft</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">1</span>
+              <span class="stat-label">Mascot</span>
+            </div>
           </div>
-          <div class="stat">
-            <span class="stat-num">3D</span>
-            <span class="stat-label">Craft</span>
-          </div>
-          <div class="stat">
-            <span class="stat-num">1</span>
-            <span class="stat-label">Mascot</span>
-          </div>
+        </section>
+
+        <section class="scroll-panel" data-panel="3">
+          <p class="finale">Ready when you are.</p>
+          <a class="cta" href="#">Start a project</a>
+        </section>
+      </div>
+
+      <div data-ui-variant="variant2" hidden>
+        <header class="overlay-header">
+          <span class="logo">POLISH</span>
+          <span class="hint">Cheer squad mode</span>
+        </header>
+        <div class="overlay-copy">
+          <h2 class="overlay-title">The Polished Man<br /><em>has entered the chat</em></h2>
+          <p class="overlay-sub">Arms up. Full chrome. Zero chill.</p>
         </div>
-      </section>
+      </div>
 
-      <section class="scroll-panel" data-panel="3">
-        <p class="finale">Ready when you are.</p>
-        <a class="cta" href="#">Start a project</a>
-      </section>
+      <div data-ui-variant="variant3" hidden>
+        <header class="overlay-header">
+          <span class="logo">POLISH</span>
+          <span class="hint">Drag &amp; throw</span>
+        </header>
+        <div class="overlay-copy">
+          <h2 class="overlay-title">Physics <em>toy box</em></h2>
+          <p class="overlay-sub">
+            Grab the mascot or the orbs. Fling them. Watch the collisions.
+          </p>
+        </div>
+      </div>
+
+      <div data-ui-variant="variant4" hidden>
+        <header class="overlay-header">
+          <span class="logo">POLISH</span>
+          <span class="hint">Move the spectrum</span>
+        </header>
+        <div class="overlay-copy">
+          <h2 class="overlay-title">Shader <em>experiment</em></h2>
+          <p class="overlay-sub">
+            Iridescent chrome skin — ripples, fresnel, and mouse-driven hue.
+          </p>
+        </div>
+      </div>
+
+      <div data-ui-variant="variant5" hidden>
+        <header class="overlay-header">
+          <span class="logo">POLISH</span>
+          <span class="hint">Click to reshuffle</span>
+        </header>
+        <div class="overlay-copy">
+          <h2 class="overlay-title">we are <em>polished</em></h2>
+          <p class="overlay-sub">
+            Thousands of tiny mascots assemble into letterforms — instanced geometry, one draw call.
+          </p>
+        </div>
+      </div>
+
+      <div data-ui-variant="variant6" hidden>
+        <header class="overlay-header">
+          <span class="logo">POLISH</span>
+          <span class="hint">Scroll to widen orbit</span>
+        </header>
+        <div class="overlay-copy">
+          <h2 class="overlay-title">Orbital <em>echo</em></h2>
+          <p class="overlay-sub">
+            The mascot traces a path with chrome ghosts and glowing rings. Scroll to expand the dance.
+          </p>
+        </div>
+      </div>
+
+      <div data-ui-variant="variant7" hidden>
+        <header class="overlay-header">
+          <span class="logo">POLISH</span>
+          <span class="hint">Click the floor</span>
+        </header>
+        <div class="overlay-copy">
+          <h2 class="overlay-title">Kaleidoscope <em>ring</em></h2>
+          <p class="overlay-sub">
+            Six mirrored mascots rotate in sync. Click to send ripples across the stage.
+          </p>
+        </div>
+      </div>
     </div>
 
     <div id="progress">
