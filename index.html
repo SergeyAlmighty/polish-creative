@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REFLECT — Polished Man</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="loader">
+      <div class="loader-ring"></div>
+      <p class="loader-label">Polishing</p>
+    </div>
+
+    <canvas id="webgl"></canvas>
+
+    <div id="ui" aria-hidden="true">
+      <header class="top-bar">
+        <span class="logo">POLISH</span>
+        <span class="hint">Scroll to reveal</span>
+      </header>
+
+      <section class="scroll-panel" data-panel="0">
+        <h1 class="hero-title">
+          <span class="line">Meet the</span>
+          <span class="line accent">Polished Man</span>
+        </h1>
+        <p class="hero-sub">
+          Move your cursor — you hold the light.<br />
+          Click for a burst of shine.
+        </p>
+      </section>
+
+      <section class="scroll-panel" data-panel="1">
+        <blockquote class="quote">
+          <span class="quote-mark">"</span>
+          We polish ideas until they reflect who you are.
+          <span class="quote-mark end">"</span>
+        </blockquote>
+      </section>
+
+      <section class="scroll-panel" data-panel="2">
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-num">∞</span>
+            <span class="stat-label">Iterations</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">3D</span>
+            <span class="stat-label">Craft</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">1</span>
+            <span class="stat-label">Mascot</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="scroll-panel" data-panel="3">
+        <p class="finale">Ready when you are.</p>
+        <a class="cta" href="#">Start a project</a>
+      </section>
+    </div>
+
+    <div id="progress">
+      <div id="progress-fill"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
