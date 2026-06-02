@@ -77,7 +77,7 @@ export class Variant5Experience {
     const gltf = await loadMascot();
 
     const geometry = extractMascotGeometry(gltf.scene);
-    const unitScale = instanceScaleForGeometry(geometry, 0.055);
+    const unitScale = instanceScaleForGeometry(geometry, 0.028);
 
     const material = new THREE.MeshPhysicalMaterial({
       color: 0xe8e8f8,
@@ -90,21 +90,21 @@ export class Variant5Experience {
     });
 
     let sampled = await sampleTextPoints(['we are', 'polished'], {
-      font: '800 84px Syne, system-ui, sans-serif',
-      step: 2,
-      width: 1100,
-      height: 380,
+      font: '800 92px Syne, system-ui, sans-serif',
+      step: 1,
+      width: 1280,
+      height: 420,
       worldWidth: 12,
       worldHeight: 4.2,
       lineHeight: 1.15,
     });
 
-    if (sampled.length < 200) {
+    if (sampled.length < 400) {
       sampled = await sampleTextPoints(['we are', 'polished'], {
-        font: 'bold 64px Arial, sans-serif',
-        step: 2,
-        width: 1050,
-        height: 360,
+        font: 'bold 72px Arial, sans-serif',
+        step: 1,
+        width: 1240,
+        height: 400,
         worldWidth: 12,
         worldHeight: 4.2,
       });
@@ -117,9 +117,9 @@ export class Variant5Experience {
     const count = sampled.length;
     this.targets = sampled.map((p) => new THREE.Vector3(p.x, p.y, p.z));
     this.current = this.targets.map((t) => t.clone());
-    this.scales = sampled.map(() => unitScale * (0.92 + Math.random() * 0.12));
+    this.scales = sampled.map(() => unitScale * (0.96 + Math.random() * 0.06));
     this.rotations = sampled.map(() => ({ x: 0, y: 0, z: 0 }));
-    this.instanceOpts = { wobble: 0.04, bob: 0.008 };
+    this.instanceOpts = { wobble: 0.02, bob: 0.004 };
 
     this.instanced = createInstancedMascot(geometry, material, count);
     this.scene.add(this.instanced);

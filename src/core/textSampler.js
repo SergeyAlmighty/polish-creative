@@ -3,12 +3,12 @@
  */
 export async function sampleTextPoints(lines, options = {}) {
   const opts = {
-    width: 1100,
-    height: 380,
-    font: '800 80px Syne, system-ui, sans-serif',
+    width: 1280,
+    height: 420,
+    font: '800 92px Syne, system-ui, sans-serif',
     lineHeight: 1.12,
-    step: 2,
-    padding: 20,
+    step: 1,
+    padding: 16,
     worldWidth: 12,
     worldHeight: 4.2,
     ...options,
@@ -79,7 +79,7 @@ function rasterize(lines, opts) {
   for (let y = padding; y < height - padding; y += step) {
     for (let x = padding; x < width - padding; x += step) {
       const i = (y * width + x) * 4;
-      if (data[i] > 128) {
+      if (data[i] > 100) {
         points.push({
           x: (x / width - 0.5) * worldWidth,
           y: -(y / height - 0.5) * worldHeight,
