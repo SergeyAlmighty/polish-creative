@@ -9,6 +9,7 @@ import { Variant4Experience } from './experiences/variant4.js';
 import { Variant5Experience } from './experiences/variant5.js';
 import { Variant6Experience } from './experiences/variant6.js';
 import { Variant7Experience } from './experiences/variant7.js';
+import { Variant8Experience } from './experiences/variant8.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,6 +25,7 @@ const EXPERIENCE_MAP = {
   variant5: Variant5Experience,
   variant6: Variant6Experience,
   variant7: Variant7Experience,
+  variant8: Variant8Experience,
 };
 
 let activeExperience = null;

@@ -6,6 +6,7 @@ export const VARIANTS = [
   { id: 'variant5', label: '05', title: 'Type', subtitle: 'Instanced letterform' },
   { id: 'variant6', label: '06', title: 'Orbit', subtitle: 'Motion trails' },
   { id: 'variant7', label: '07', title: 'Kaleido', subtitle: 'Mirrored ring' },
+  { id: 'variant8', label: '08', title: 'Souls', subtitle: 'Interior sphere flow' },
 ];
 
 const HASH_MAP = Object.fromEntries(
