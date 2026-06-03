@@ -3,16 +3,17 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 
-export const MODEL_URL = './models/Polished-man.glb';
+const base = import.meta.env.BASE_URL;
+
+export const MODEL_URL = `${base}models/Polished-man.glb`;
+export const ENV_HDR_URL = `${base}env/studio_small_09_1k.hdr`;
 
 export async function loadEnvironment(renderer, scene) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
   try {
-    const hdr = await new RGBELoader().loadAsync(
-      'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr'
-    );
+    const hdr = await new RGBELoader().loadAsync(ENV_HDR_URL);
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const env = pmrem.fromEquirectangular(hdr).texture;
     scene.environment = env;

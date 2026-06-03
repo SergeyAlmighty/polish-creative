@@ -35,11 +35,21 @@ Output is in `dist/`. Host on Netlify, Vercel, GitHub Pages, etc. (`base: './'` 
 | **Mouse** | Light position, subtle parallax |
 | **Click / Space** | Sparkle burst + bloom pulse |
 
-## Model
+## Assets (`public/`)
 
-Place `Polished-man.glb` in `public/models/` (included in repo root copy).
+All downloadable runtime files live under `public/`:
+
+| Path | Source |
+|------|--------|
+| `public/models/Polished-man.glb` | Add the mascot GLB manually |
+| `public/env/studio_small_09_1k.hdr` | `npm run fetch-assets` ([Poly Haven](https://polyhaven.com/a/studio_small_09)) |
+| `public/draco/gltf/` | Copied on `npm install` from Three.js |
+
+```bash
+npm run fetch-assets   # download HDR if missing
+```
 
 ## Notes
 
-- HDR environment map loads from [Poly Haven](https://polyhaven.com/) for reflections; falls back gracefully offline.
+- If the HDR file is missing, reflections fall back to a minimal cubemap offline.
 - Evaluators only need the built/deployed experience — source is for your convenience.

@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "postinstall": "node scripts/copy-draco.js",
+    "postinstall": "node scripts/copy-draco.js && node scripts/fetch-assets.js",
+    "fetch-assets": "node scripts/fetch-assets.js",
     "start": "vite",
     "dev": "vite",
     "build": "vite build",
