@@ -7,7 +7,7 @@ export const VARIANTS = [
   { id: 'variant6', label: '06', title: 'Orbit', subtitle: 'Motion trails' },
   { id: 'variant7', label: '07', title: 'Kaleido', subtitle: 'Mirrored ring' },
   { id: 'variant8', label: '08', title: 'Souls', subtitle: 'Interior sphere flow' },
-  { id: 'variant9', label: '09', title: 'Batch', subtitle: 'Batched Polished Man' },
+  { id: 'variant9', label: '09', title: 'Lasers', subtitle: 'BVH raycast scan' },
   { id: 'variant10', label: '10', title: 'Sculpt', subtitle: 'Brush deformation' },
 ];
 
