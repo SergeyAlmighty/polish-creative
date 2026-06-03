@@ -52,6 +52,14 @@
         <span class="variant-nav__num">08</span>
         <span class="variant-nav__name">Souls</span>
       </a>
+      <a class="variant-nav__link" href="#variant9" data-variant-link="variant9" data-variant="variant9">
+        <span class="variant-nav__num">09</span>
+        <span class="variant-nav__name">Batch</span>
+      </a>
+      <a class="variant-nav__link" href="#variant10" data-variant-link="variant10" data-variant="variant10">
+        <span class="variant-nav__num">10</span>
+        <span class="variant-nav__name">Sculpt</span>
+      </a>
     </nav>
 
     <div id="ui">
@@ -188,6 +196,32 @@
           <h2 class="overlay-title">Inner <em>Souls</em></h2>
           <p class="overlay-sub">
             Tiny spheres stream along rotating zig-zag winds and settle inside the Polished Man volume.
+          </p>
+        </div>
+      </div>
+
+      <div data-ui-variant="variant9" hidden>
+        <header class="overlay-header">
+          <span class="logo">POLISH</span>
+          <span class="hint">BVH batched raycasting</span>
+        </header>
+        <div class="overlay-copy">
+          <h2 class="overlay-title">Batched <em>Polished Man</em></h2>
+          <p class="overlay-sub">
+            Hundreds of mascot copies in one batched draw. Hover to raycast-highlight instances.
+          </p>
+        </div>
+      </div>
+
+      <div data-ui-variant="variant10" hidden>
+        <header class="overlay-header">
+          <span class="logo">POLISH</span>
+          <span class="hint">Drag sculpt, Shift invert, R reset</span>
+        </header>
+        <div class="overlay-copy">
+          <h2 class="overlay-title">Sculpt <em>Polished Man</em></h2>
+          <p class="overlay-sub">
+            Brush-deform the mascot surface in real time using BVH-accelerated ray hits.
           </p>
         </div>
       </div>

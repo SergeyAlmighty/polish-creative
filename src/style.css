@@ -157,6 +157,10 @@ body[data-variant='variant3']:active {
   cursor: grabbing;
 }
 
+body[data-variant='variant10'] {
+  cursor: cell;
+}
+
 .top-bar {
   position: fixed;
   top: 0;
